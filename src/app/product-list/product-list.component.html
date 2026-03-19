@@ -1,0 +1,165 @@
+<!-- Product List Component Template -->
+<!-- E-Commerce product grid with search, product cards, and pagination -->
+
+<div class="product-page">
+
+  <!-- ── Top Search Bar ──────────────────────────────────────────────────── -->
+  <header class="search-header">
+    <div class="search-bar-container">
+      <span class="search-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </span>
+      <input
+        id="product-search"
+        type="text"
+        class="search-input"
+        placeholder="Search for products, brands, and more..."
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange($event)"
+        aria-label="Search products"
+        autocomplete="off"
+      />
+      <button class="search-clear-btn" *ngIf="searchQuery" (click)="searchQuery=''; onSearchChange('')" aria-label="Clear search">
+        ✕
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Content Area ────────────────────────────────────────────────────── -->
+  <div class="content-area">
+
+    <!-- Results Meta Row: count + filter button -->
+    <div class="results-meta">
+      <p class="results-count">
+        {{ resultRangeText }}
+        <strong *ngIf="searchQuery"> for "{{ searchQuery }}"</strong>
+      </p>
+    
+    </div>
+
+    <!-- ── Product Grid ──────────────────────────────────────────────────── -->
+    <div class="product-grid" role="list" aria-label="Product listing">
+
+      <!-- No results state -->
+      <div *ngIf="paginatedProducts.length === 0" class="no-results">
+        <span class="no-results-icon">🔍</span>
+        <h3>No products found</h3>
+        <p>Try adjusting your search query or browse all products.</p>
+        <button class="clear-search-btn" (click)="searchQuery=''; onSearchChange('')">Browse All Products</button>
+      </div>
+
+      <!-- Product Card -->
+      <article
+        *ngFor="let product of paginatedProducts; trackBy: trackById"
+        class="product-card"
+        role="listitem"
+        [attr.aria-label]="product.name + ' - ' + (product.price | currency)"
+      >
+        <!-- Product Image -->
+        <div class="card-image-wrapper">
+          <img
+            [src]="product.image"
+            [alt]="product.name"
+            class="product-image"
+            loading="lazy"
+          />
+        </div>
+
+        <!-- Product Details -->
+        <div class="card-body">
+          <p class="product-brand">{{ product.brand }}</p>
+          <h3 class="product-name">{{ product.name }}</h3>
+
+          <!-- Star Rating -->
+          <div class="rating-row" [attr.aria-label]="product.rating + ' out of 5 stars'">
+            <span
+              *ngFor="let star of getStarArray(product.rating); let i = index"
+              class="star"
+              [ngClass]="getStarClass(product.rating, i)"
+              aria-hidden="true"
+            >★</span>
+            <span class="review-count">({{ product.reviews }})</span>
+          </div>
+
+          <p class="product-price">{{ product.price | currency: 'USD' : 'symbol' : '1.2-2' }}</p>
+
+          <!-- Add to Cart Button -->
+          <button class="add-to-cart-btn" (click)="addToCart(product)" [attr.aria-label]="'Add ' + product.name + ' to cart'">
+            Add to Cart
+          </button>
+        </div>
+
+      </article>
+    </div>
+
+    <!-- ── Pagination Controls ──────────────────────────────────────────── -->
+    <nav class="pagination-nav" aria-label="Product page navigation" *ngIf="filteredProducts.length > 0">
+
+      <!-- First Page Button -->
+      <button
+        class="page-btn nav-btn"
+        (click)="goToFirstPage()"
+        [disabled]="currentPage === 1"
+        aria-label="Go to first page"
+        title="First Page"
+      >
+        «
+      </button>
+
+      <!-- Previous Page Button -->
+      <button
+        class="page-btn nav-btn"
+        (click)="goToPreviousPage()"
+        [disabled]="currentPage === 1"
+        aria-label="Go to previous page"
+        title="Previous Page"
+      >
+        ‹
+      </button>
+
+      <!-- Page Number Buttons -->
+      <button
+        *ngFor="let page of getPageRange()"
+        class="page-btn"
+        [class.active]="page === currentPage"
+        (click)="goToPage(page)"
+        [attr.aria-label]="'Go to page ' + page"
+        [attr.aria-current]="page === currentPage ? 'page' : null"
+      >
+        {{ page }}
+      </button>
+
+      <!-- Next Page Button -->
+      <button
+        class="page-btn nav-btn"
+        (click)="goToNextPage()"
+        [disabled]="currentPage === totalPages"
+        aria-label="Go to next page"
+        title="Next Page"
+      >
+        ›
+      </button>
+
+      <!-- Last Page Button -->
+      <button
+        class="page-btn nav-btn"
+        (click)="goToLastPage()"
+        [disabled]="currentPage === totalPages"
+        aria-label="Go to last page"
+        title="Last Page"
+      >
+        »
+      </button>
+
+      <!-- Page Info -->
+      <span class="page-info" aria-live="polite">
+        Page {{ currentPage }} of {{ totalPages }}
+      </span>
+
+    </nav>
+
+  </div><!-- /content-area -->
+</div><!-- /product-page -->

@@ -1,0 +1,129 @@
+<!-- ATM Machine Component Template -->
+<!-- Provides: Balance display, Deposit/Credit toggle, Transaction form, History table -->
+
+<div class="atm-wrapper">
+
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <header class="atm-header">
+    <div class="header-logo">
+      <span class="logo-icon">&#9632;</span>
+      <span class="logo-text">SecureBank ATM</span>
+    </div>
+    <div class="header-time">{{ today | date: 'MMM d, yyyy · h:mm a' }}</div>
+  </header>
+
+  <!-- ── Main Container ─────────────────────────────────────────────────── -->
+  <main class="atm-container">
+
+    <!-- Balance Card -->
+    <section class="balance-card" aria-label="Current Balance">
+      <p class="balance-label">CURRENT BALANCE</p>
+      <h1 class="balance-amount">{{ balance | currency: 'USD' : 'symbol' : '1.2-2' }}</h1>
+    </section>
+
+    <!-- Transaction Form Card -->
+    <section class="transaction-card" aria-label="Make a Transaction">
+
+      <!-- Mode Label -->
+      <p class="mode-label">{{ isCreditMode ? 'CREDIT (WITHDRAWAL)' : 'DEPOSIT / CREDIT' }}</p>
+
+      <!-- Amount Input + Submit -->
+      <div class="input-row">
+        <input
+          id="amount-input"
+          type="number"
+          class="amount-input"
+          placeholder="Enter Amount"
+          [(ngModel)]="amountInput"
+          min="0.01"
+          step="0.01"
+          aria-label="Transaction Amount"
+          (keyup.enter)="submitTransaction()"
+        />
+        <button
+          class="submit-btn"
+          (click)="submitTransaction()"
+          aria-label="Submit Transaction"
+        >
+          SUBMIT
+        </button>
+      </div>
+
+      <!-- Deposit / Credit Toggle -->
+      <div class="toggle-row" role="group" aria-label="Transaction Mode Toggle">
+        <span class="toggle-label" [class.active-label]="!isCreditMode">DEPOSIT</span>
+        <label class="toggle-switch" aria-label="Toggle between Deposit and Credit">
+          <input
+            type="checkbox"
+            [checked]="isCreditMode"
+            (click)="toggleMode()"
+            role="switch"
+            [attr.aria-checked]="isCreditMode"
+          />
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-label" [class.active-label]="isCreditMode">CREDIT</span>
+      </div>
+
+    </section>
+
+    <!-- Status Message -->
+    <div
+      class="status-message"
+      [ngClass]="{
+        'status-success': statusType === 'success',
+        'status-error':   statusType === 'error',
+        'status-info':    statusType === 'info'
+      }"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="status-icon">
+        <ng-container [ngSwitch]="statusType">
+          <span *ngSwitchCase="'success'">✓</span>
+          <span *ngSwitchCase="'error'">✗</span>
+          <span *ngSwitchDefault>ℹ</span>
+        </ng-container>
+      </span>
+      <span class="status-text">{{ statusMessage }}</span>
+    </div>
+
+    <!-- Transaction History Table -->
+    <section class="history-card" aria-label="Transaction History">
+      <h2 class="history-title">Recent Transactions</h2>
+
+      <!-- Empty state -->
+      <div *ngIf="transactions.length === 0" class="empty-state">
+        No transactions yet. Make your first transaction above.
+      </div>
+
+      <!-- Transactions Table -->
+      <div class="table-wrapper" *ngIf="transactions.length > 0">
+        <table class="transaction-table" aria-label="Recent transaction history">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="amount-col">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let tx of transactions; trackBy: trackById"
+              [class.deposit-row]="tx.type === 'deposit'"
+              [class.withdrawal-row]="tx.type === 'withdrawal'"
+            >
+              <td>{{ tx.date | date: 'MM/dd/yyyy' }}</td>
+              <td>{{ tx.date | date: 'MM/dd/yyyy' }} - {{ tx.description }}</td>
+              <td class="amount-col">
+                <span [class.amount-credit]="tx.type === 'deposit'" [class.amount-debit]="tx.type === 'withdrawal'">
+                  {{ tx.type === 'withdrawal' ? '-' : '+' }}{{ tx.amount | currency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
